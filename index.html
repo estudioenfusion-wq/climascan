@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -359,7 +360,11 @@
   <div class="apibox">
     <strong>API Key de Anthropic</strong> — necesaria para activar las búsquedas. Solo viaja de tu navegador a api.anthropic.com.<br>
     Obtén la tuya en <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>
-    <input type="password" id="apikey" placeholder="sk-ant-…" autocomplete="off" />
+    <input type="password" id="apikey" placeholder="sk-ant-…" autocomplete="off" oninput="saveKey()" />
+    <div id="key-status" style="display:none;align-items:center;gap:8px;margin-top:8px;font-size:11px;color:#56CEA4;">
+      <span>✓ API Key guardada en este navegador</span>
+      <span onclick="clearKey()" style="cursor:pointer;color:#8a7aaa;text-decoration:underline;font-size:10px;">Borrar</span>
+    </div>
   </div>
 
   <!-- SEARCH PANEL -->
@@ -805,6 +810,34 @@ function exportCSV() {
   URL.revokeObjectURL(url);
   log(`CSV exportado: ${DATA.length} empresas.`, 'ok');
 }
+
+// ── API KEY PERSISTENCE ──
+function saveKey() {
+  const val = document.getElementById('apikey').value;
+  if (val) localStorage.setItem('cs_apikey', val);
+  else localStorage.removeItem('cs_apikey');
+}
+
+function loadKey() {
+  const saved = localStorage.getItem('cs_apikey');
+  if (saved) {
+    document.getElementById('apikey').value = saved;
+    showKeySaved(true);
+  }
+}
+
+function showKeySaved(show) {
+  const box = document.getElementById('key-status');
+  if (box) box.style.display = show ? 'inline-flex' : 'none';
+}
+
+function clearKey() {
+  localStorage.removeItem('cs_apikey');
+  document.getElementById('apikey').value = '';
+  showKeySaved(false);
+}
+
+document.addEventListener('DOMContentLoaded', loadKey);
 </script>
 </body>
 </html>
