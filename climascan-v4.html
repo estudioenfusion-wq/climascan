@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ClimaScan v3 · Enfusión Prospector B2B</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300;400;500;600;700&display=swap');
+
+  :root {
+    --purple:   #5722A8;
+    --purple-l: #6e34cc;
+    --purple-d: #3d1878;
+    --green:    #56CEA4;
+    --cream:    #FFF6D8;
+    --black:    #000000;
+    --bg:       #0d0a14;
+    --surface:  #130f1e;
+    --surface2: #1a1428;
+    --border:   #2a1f42;
+    --border2:  #3d2d60;
+    --text:     #f0eaf8;
+    --muted:    #8a7aaa;
+    --dim:      #4a3a6a;
+    --red:      #ff4060;
+    --yellow:   #ffc940;
+    --font:     'Space Grotesk', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font);
+    min-height: 100vh;
+  }
+
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image:
+      linear-gradient(rgba(87,34,168,.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(87,34,168,.05) 1px, transparent 1px);
+    background-size: 36px 36px;
+    pointer-events: none; z-index: 0;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    top: -160px; left: 50%;
+    transform: translateX(-50%);
+    width: 700px; height: 400px;
+    background: radial-gradient(ellipse, rgba(87,34,168,.3) 0%, transparent 70%);
+    pointer-events: none; z-index: 0;
+  }
+
+  .app {
+    position: relative; z-index: 1;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 32px 20px 80px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    display: flex; align-items: flex-start;
+    justify-content: space-between;
+    margin-bottom: 28px; padding-bottom: 24px;
+    border-bottom: 1px solid var(--border); gap: 16px;
+  }
+
+  .brand-dot {
+    width: 8px; height: 8px;
+    background: var(--green); border-radius: 50%;
+    box-shadow: 0 0 10px var(--green);
+    animation: pulse 2.4s infinite;
+    flex-shrink: 0; margin-top: 9px;
+  }
+
+  @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.2} }
+
+  .eyebrow {
+    font-size: 10px; font-weight: 600;
+    color: var(--green); letter-spacing: 3px;
+    text-transform: uppercase; margin-bottom: 6px;
+  }
+
+  h1 { font-size: 26px; font-weight: 700; line-height: 1.15; margin-bottom: 5px; }
+  h1 em { font-style: normal; color: var(--green); }
+
+  .sub { font-size: 12px; color: var(--muted); line-height: 1.5; max-width: 540px; }
+
+  .badge {
+    flex-shrink: 0; background: var(--purple);
+    color: var(--cream); font-size: 10px; font-weight: 700;
+    letter-spacing: 1.5px; text-transform: uppercase;
+    padding: 6px 14px; border-radius: 3px;
+  }
+
+  /* ── API BOX ── */
+  .apibox {
+    background: rgba(255,246,216,.04);
+    border: 1px solid rgba(255,246,216,.15);
+    border-left: 3px solid var(--cream);
+    border-radius: 6px; padding: 14px 18px;
+    margin-bottom: 18px;
+    font-size: 13px; color: var(--muted); line-height: 1.6;
+  }
+  .apibox strong { color: var(--cream); }
+  .apibox a { color: var(--green); }
+  .apibox input {
+    margin-top: 10px; background: var(--surface2);
+    border: 1px solid rgba(255,246,216,.2); border-radius: 4px;
+    color: var(--text); font-family: var(--font); font-size: 12px;
+    padding: 9px 12px; width: 100%; outline: none;
+  }
+  .apibox input:focus { border-color: var(--cream); box-shadow: 0 0 0 3px rgba(255,246,216,.08); }
+
+  /* ── PANEL ── */
+  .panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 22px; margin-bottom: 18px;
+  }
+
+  .plabel {
+    font-size: 9px; font-weight: 700; color: var(--green);
+    letter-spacing: 3px; text-transform: uppercase; margin-bottom: 14px;
+  }
+
+  .row3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px; margin-bottom: 18px; }
+  .fg { display: flex; flex-direction: column; gap: 6px; }
+
+  label { font-size: 9px; font-weight: 700; color: var(--muted); letter-spacing: 1.5px; text-transform: uppercase; }
+
+  select, input[type="text"] {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 4px; color: var(--text); font-family: var(--font);
+    font-size: 13px; padding: 10px 12px; outline: none; width: 100%;
+    -webkit-appearance: none; appearance: none; transition: border-color .2s;
+  }
+  select {
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M0 0l5 6 5-6z' fill='%238a7aaa'/%3E%3C/svg%3E");
+    background-repeat: no-repeat; background-position: right 10px center;
+    padding-right: 28px; cursor: pointer;
+  }
+  select:focus, input[type="text"]:focus {
+    border-color: var(--purple-l);
+    box-shadow: 0 0 0 3px rgba(87,34,168,.18);
+  }
+  select option { background: #130f1e; }
+
+  /* ── BUTTON ── */
+  .btn-search {
+    display: inline-flex; align-items: center; gap: 10px;
+    background: var(--purple); color: #fff;
+    font-family: var(--font); font-size: 14px; font-weight: 700;
+    padding: 13px 32px; border-radius: 5px; border: none; cursor: pointer;
+    box-shadow: 0 4px 20px rgba(87,34,168,.5);
+    transition: all .18s; margin-bottom: 20px;
+  }
+  .btn-search:hover:not(:disabled) {
+    background: var(--green); color: var(--black);
+    box-shadow: 0 6px 26px rgba(86,206,164,.45); transform: translateY(-1px);
+  }
+  .btn-search:active { transform: translateY(0); }
+  .btn-search:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+
+  .btn-stop {
+    display: none; align-items: center; gap: 8px;
+    background: transparent; color: var(--red);
+    font-family: var(--font); font-size: 13px; font-weight: 600;
+    padding: 12px 24px; border-radius: 5px;
+    border: 1px solid rgba(255,64,96,.4); cursor: pointer;
+    transition: all .18s; margin-bottom: 20px; margin-left: 12px;
+  }
+  .btn-stop:hover { background: rgba(255,64,96,.1); border-color: var(--red); }
+
+  .btn-row { display: flex; align-items: center; flex-wrap: wrap; }
+
+  .spinner {
+    width: 14px; height: 14px;
+    border: 2px solid rgba(255,255,255,.3); border-top-color: #fff;
+    border-radius: 50%; animation: spin .8s linear infinite; flex-shrink: 0;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* ── PILLS ── */
+  .divider { height: 1px; background: var(--border); margin-bottom: 14px; }
+  .pills { display: flex; flex-wrap: wrap; gap: 6px; }
+  .pill {
+    font-size: 11px; font-weight: 500; padding: 5px 12px;
+    border-radius: 20px; border: 1px solid var(--border2);
+    color: var(--muted); cursor: pointer; transition: all .15s; user-select: none;
+  }
+  .pill:hover { border-color: var(--purple-l); color: var(--text); }
+  .pill.on { border-color: var(--purple); color: var(--cream); background: rgba(87,34,168,.25); }
+
+  /* ── PROGRESS ── */
+  .progress-wrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; padding: 18px 20px; margin-bottom: 18px;
+  }
+
+  .progress-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 12px;
+  }
+
+  .progress-title { font-size: 12px; font-weight: 600; color: var(--text); }
+  .progress-stats { font-size: 11px; color: var(--muted); }
+  .progress-stats span { color: var(--green); font-weight: 700; }
+
+  .progress-bar-bg {
+    height: 6px; background: var(--surface2);
+    border-radius: 3px; overflow: hidden; margin-bottom: 10px;
+  }
+
+  .progress-bar-fill {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--purple), var(--green));
+    border-radius: 3px;
+    transition: width .4s ease;
+  }
+
+  .batch-dots { display: flex; flex-wrap: wrap; gap: 4px; }
+
+  .bdot {
+    width: 12px; height: 12px; border-radius: 2px;
+    background: var(--surface2); border: 1px solid var(--border2);
+    transition: all .3s;
+  }
+  .bdot.running { background: rgba(87,34,168,.5); border-color: var(--purple); animation: blink .8s infinite; }
+  .bdot.done    { background: var(--green); border-color: var(--green); }
+  .bdot.error   { background: var(--red); border-color: var(--red); }
+
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:.4} }
+
+  /* ── STATUS BAR ── */
+  .statusbar {
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 10px 16px; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 5px;
+    margin-bottom: 14px; font-size: 11px; font-weight: 500; color: var(--muted);
+  }
+  .scnt { color: var(--green); font-weight: 700; font-size: 14px; }
+
+  .btn-export {
+    background: transparent; border: 1px solid var(--border2);
+    border-radius: 4px; color: var(--muted);
+    font-family: var(--font); font-size: 11px; font-weight: 600;
+    padding: 6px 14px; cursor: pointer; transition: all .15s;
+  }
+  .btn-export:hover { border-color: var(--green); color: var(--green); }
+
+  /* ── TABLE ── */
+  .twrap {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 8px; overflow: hidden;
+  }
+
+  table { width: 100%; border-collapse: collapse; font-size: 12px; }
+  thead tr { background: var(--surface2); border-bottom: 1px solid var(--border2); }
+  th {
+    font-size: 9px; font-weight: 700; color: var(--muted);
+    letter-spacing: 1.5px; text-transform: uppercase;
+    text-align: left; padding: 11px 14px; white-space: nowrap;
+  }
+  tbody tr { border-bottom: 1px solid var(--border); transition: background .15s; }
+  tbody tr:last-child { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+  td { padding: 10px 14px; vertical-align: top; }
+
+  .contact-name  { font-weight: 600; font-size: 11px; }
+  .contact-email { color: var(--green); font-size: 11px; text-decoration: none; display: block; margin-top: 2px; }
+  .contact-email:hover { text-decoration: underline; }
+  .contact-phone { color: var(--cream); font-size: 11px; display: block; margin-top: 2px; }
+
+  .ctag {
+    display: inline-block; font-size: 9px; font-weight: 700;
+    padding: 1px 6px; border-radius: 2px; letter-spacing: .5px;
+    text-transform: uppercase; margin-top: 3px;
+  }
+  .ct-ceo  { background: rgba(87,34,168,.3);   color: #c8a8ff; border: 1px solid rgba(87,34,168,.5); }
+  .ct-mktg { background: rgba(86,206,164,.15);  color: var(--green); border: 1px solid rgba(86,206,164,.3); }
+  .ct-gen  { background: rgba(255,246,216,.08); color: var(--cream); border: 1px solid rgba(255,246,216,.2); }
+
+  .stag {
+    display: inline-block; font-size: 10px; font-weight: 500;
+    padding: 2px 8px; border-radius: 20px;
+    background: rgba(87,34,168,.15); border: 1px solid rgba(87,34,168,.35);
+    color: #c8a8ff; margin: 2px 2px 2px 0; white-space: nowrap;
+  }
+
+  .sv { display: inline-block; padding: 3px 9px; border-radius: 4px; font-size: 10px; font-weight: 700; }
+  .sh { color: var(--green);  background: rgba(86,206,164,.12); border: 1px solid rgba(86,206,164,.35); }
+  .sm { color: var(--yellow); background: rgba(255,201,64,.1);  border: 1px solid rgba(255,201,64,.3); }
+  .sl { color: var(--red);    background: rgba(255,64,96,.1);   border: 1px solid rgba(255,64,96,.3); }
+
+  .empty { padding: 60px 20px; text-align: center; }
+  .etitle { font-size: 12px; font-weight: 700; color: var(--muted); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 8px; }
+  .esub   { font-size: 12px; color: var(--dim); line-height: 1.5; }
+
+  .logbox {
+    background: var(--surface2); border: 1px solid var(--border);
+    border-radius: 5px; margin-top: 14px; padding: 12px 14px;
+    font-size: 11px; font-family: 'Courier New', monospace;
+    line-height: 1.9; max-height: 130px; overflow-y: auto;
+  }
+  .ll { display: flex; gap: 10px; }
+  .lt { color: var(--dim); flex-shrink: 0; }
+  .ok   { color: var(--green); }
+  .info { color: var(--muted); }
+  .warn { color: var(--yellow); }
+  .err  { color: var(--red); }
+
+  .note {
+    margin-top: 18px; padding: 14px 16px;
+    background: rgba(87,34,168,.08);
+    border: 1px solid var(--border); border-left: 3px solid var(--purple);
+    border-radius: 5px; font-size: 12px; color: var(--muted); line-height: 1.6;
+  }
+  .note strong { color: var(--text); }
+
+  /* Cost warning */
+  .cost-warn {
+    display: none;
+    margin-top: 8px; padding: 10px 14px;
+    background: rgba(255,201,64,.06);
+    border: 1px solid rgba(255,201,64,.25);
+    border-radius: 5px; font-size: 11px; color: var(--yellow); line-height: 1.5;
+  }
+
+  @media(max-width:640px) {
+    .row3 { grid-template-columns: 1fr; }
+    .btn-search { width: 100%; justify-content: center; }
+    .header { flex-direction: column; }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div style="display:flex;gap:14px;align-items:flex-start">
+      <div class="brand-dot"></div>
+      <div>
+        <div class="eyebrow">Enfusión · Prospector B2B</div>
+        <h1>CLIMA<em>SCAN</em></h1>
+        <div class="sub">Búsqueda masiva de empresas de climatización e instalaciones frigoríficas industriales · B2B · España · Madrid excluido</div>
+      </div>
+    </div>
+    <div class="badge">v4.0</div>
+  </div>
+
+  <!-- API KEY -->
+  <div class="apibox">
+    <strong>API Key de Anthropic</strong> — necesaria para activar las búsquedas. Solo viaja de tu navegador a api.anthropic.com.<br>
+    Obtén la tuya en <a href="https://console.anthropic.com" target="_blank">console.anthropic.com</a>
+    <input type="password" id="apikey" placeholder="sk-ant-…" autocomplete="off" />
+  </div>
+
+  <!-- SEARCH PANEL -->
+  <div class="panel">
+    <div class="plabel">// Configurar búsqueda</div>
+
+    <div class="row3">
+      <div class="fg">
+        <label>Provincia</label>
+        <select id="provincia">
+          <option value="">— Seleccionar —</option>
+          <optgroup label="Noreste">
+            <option>Barcelona</option><option>Tarragona</option><option>Lleida</option>
+            <option>Girona</option><option>Zaragoza</option><option>Huesca</option><option>Teruel</option>
+          </optgroup>
+          <optgroup label="Levante">
+            <option>Valencia</option><option>Alicante</option><option>Castellón</option><option>Murcia</option>
+          </optgroup>
+          <optgroup label="Sur">
+            <option>Sevilla</option><option>Málaga</option><option>Córdoba</option><option>Granada</option>
+            <option>Huelva</option><option>Cádiz</option><option>Almería</option><option>Jaén</option>
+          </optgroup>
+          <optgroup label="Norte / Noroeste">
+            <option>Bilbao / Vizcaya</option><option>San Sebastián / Gipuzkoa</option>
+            <option>Vitoria / Álava</option><option>Pamplona / Navarra</option>
+            <option>Santander / Cantabria</option><option>Oviedo / Asturias</option>
+            <option>A Coruña</option><option>Vigo / Pontevedra</option><option>Logroño / La Rioja</option>
+          </optgroup>
+          <optgroup label="Centro / Oeste">
+            <option>Valladolid</option><option>Salamanca</option><option>Burgos</option>
+            <option>León</option><option>Toledo</option><option>Albacete</option>
+            <option>Cáceres</option><option>Badajoz</option>
+          </optgroup>
+          <optgroup label="Islas">
+            <option>Las Palmas / Gran Canaria</option><option>Santa Cruz / Tenerife</option>
+            <option>Palma / Mallorca</option><option>Ibiza</option><option>Menorca</option>
+          </optgroup>
+        </select>
+      </div>
+      <div class="fg">
+        <label>Sector adicional (opcional)</label>
+        <input type="text" id="sector-extra" placeholder="ej: cámara frigorífica, hostelería…">
+      </div>
+      <div class="fg">
+        <label>Total de resultados</label>
+        <select id="maxr" onchange="updateCostWarn()">
+          <option value="50">50 empresas</option>
+          <option value="150">150 empresas</option>
+          <option value="500">500 empresas</option>
+        </select>
+      </div>
+    </div>
+
+    <div id="cost-warn" class="cost-warn"></div>
+
+    <div class="btn-row">
+      <button class="btn-search" id="btn-search" onclick="runSearch()">
+        <span id="btn-icon">⚡</span>
+        <span id="btn-label">Buscar prospectos</span>
+      </button>
+      <button class="btn-stop" id="btn-stop" onclick="stopSearch()">
+        ■ Detener
+      </button>
+    </div>
+
+    <div class="divider"></div>
+    <div class="plabel" style="margin-bottom:10px">Tipo de instalador</div>
+    <div class="pills">
+      <div class="pill on" data-kw="climatización industrial">Climatización industrial</div>
+      <div class="pill on" data-kw="frío industrial">Frío industrial</div>
+      <div class="pill on" data-kw="instalaciones frigoríficas">Instalaciones frigoríficas</div>
+      <div class="pill" data-kw="aire acondicionado hostelería">A/C hostelería</div>
+      <div class="pill" data-kw="mantenimiento cámaras frigoríficas">Cámaras frigoríficas</div>
+      <div class="pill" data-kw="HVAC B2B">HVAC B2B</div>
+      <div class="pill" data-kw="climatización hoteles restaurantes">Hoteles y restaurantes</div>
+      <div class="pill" data-kw="instalaciones climatización comercios">Comercios</div>
+    </div>
+  </div>
+
+  <!-- PROGRESS -->
+  <div class="progress-wrap" id="progress-wrap" style="display:none">
+    <div class="progress-header">
+      <div class="progress-title" id="progress-title">Buscando…</div>
+      <div class="progress-stats">Lote <span id="batch-cur">0</span> de <span id="batch-tot">0</span> · <span id="found-cur">0</span> empresas encontradas</div>
+    </div>
+    <div class="progress-bar-bg">
+      <div class="progress-bar-fill" id="progress-fill"></div>
+    </div>
+    <div class="batch-dots" id="batch-dots"></div>
+  </div>
+
+  <!-- STATUS BAR -->
+  <div class="statusbar" id="sbar" style="display:none">
+    <div style="display:flex;align-items:center;gap:10px">
+      <span>Empresas encontradas:</span>
+      <span class="scnt" id="scnt">0</span>
+      <span style="color:var(--dim)">|</span>
+      <span id="sprov" style="color:var(--muted)"></span>
+    </div>
+    <button class="btn-export" onclick="exportCSV()">⬇ Exportar CSV</button>
+  </div>
+
+  <!-- TABLE -->
+  <div class="twrap">
+    <div class="empty" id="empty">
+      <div style="font-size:38px;margin-bottom:14px;opacity:.2">🔍</div>
+      <div class="etitle" id="etitle">Sin resultados aún</div>
+      <div class="esub" id="esub">Introduce tu API Key, selecciona provincia y pulsa <strong style="color:var(--cream)">Buscar prospectos</strong></div>
+    </div>
+    <table id="rtable" style="display:none">
+      <thead><tr>
+        <th>#</th>
+        <th>Empresa</th>
+        <th>Contacto clave</th>
+        <th>Email</th>
+        <th>Teléfono</th>
+        <th>Web</th>
+        <th>Servicios</th>
+        <th>Potencial</th>
+      </tr></thead>
+      <tbody id="tbody"></tbody>
+    </table>
+  </div>
+
+  <div class="logbox" id="logbox" style="display:none"><div id="loglines"></div></div>
+
+  <div class="note" id="note" style="display:none">
+    <strong>Nota:</strong> Datos generados por IA + búsqueda web en múltiples lotes. Verifica siempre los contactos antes de usar en campañas.
+    <strong>Madrid excluido</strong> por acuerdo con Don Clima. CSV compatible con Apollo.io e Instantly.
+  </div>
+
+</div>
+<script>
+// Pills
+document.querySelectorAll('.pill').forEach(p => p.addEventListener('click', () => p.classList.toggle('on')));
+
+// Cost warning on select change
+function updateCostWarn() {
+  const val = parseInt(document.getElementById('maxr').value);
+  const el  = document.getElementById('cost-warn');
+  const batches = Math.ceil(val / 10);
+  if (val >= 150) {
+    el.style.display = 'block';
+    const mins = Math.round(batches * 0.4);
+    el.innerHTML = `⚠ <strong>${val} empresas</strong> requiere <strong>${batches} llamadas</strong> a la API (~${mins} min). Coste estimado: ~$${(batches * 0.003).toFixed(2)} USD. Puedes detener la búsqueda en cualquier momento y exportar lo encontrado.`;
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+updateCostWarn();
+
+let DATA     = [];
+let stopFlag = false;
+let namesSeen = new Set();
+
+function log(msg, type='info') {
+  const box   = document.getElementById('logbox');
+  const lines = document.getElementById('loglines');
+  box.style.display = 'block';
+  const d = new Date();
+  const t = `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}:${String(d.getSeconds()).padStart(2,'0')}`;
+  lines.innerHTML += `<div class="ll"><span class="lt">${t}</span><span class="${type}">${msg}</span></div>`;
+  box.scrollTop = box.scrollHeight;
+}
+
+function stopSearch() {
+  stopFlag = true;
+  log('🛑 Búsqueda detenida por el usuario. Exporta los resultados actuales.', 'warn');
+  document.getElementById('btn-stop').style.display = 'none';
+  document.getElementById('progress-title').textContent = 'Búsqueda detenida';
+}
+
+function setBtnLoading(loading) {
+  const btn = document.getElementById('btn-search');
+  const ic  = document.getElementById('btn-icon');
+  const lb  = document.getElementById('btn-label');
+  const stop = document.getElementById('btn-stop');
+  btn.disabled = loading;
+  if (loading) {
+    ic.innerHTML = '<span class="spinner"></span>';
+    lb.textContent = 'Buscando…';
+    stop.style.display = 'inline-flex';
+  } else {
+    ic.textContent = '⚡';
+    lb.textContent = 'Buscar prospectos';
+    stop.style.display = 'none';
+  }
+}
+
+function initProgress(totalBatches) {
+  const wrap = document.getElementById('progress-wrap');
+  const dots = document.getElementById('batch-dots');
+  wrap.style.display = 'block';
+  document.getElementById('batch-tot').textContent = totalBatches;
+  document.getElementById('batch-cur').textContent = '0';
+  document.getElementById('found-cur').textContent = '0';
+  document.getElementById('progress-fill').style.width = '0%';
+
+  dots.innerHTML = '';
+  for (let i = 0; i < totalBatches; i++) {
+    const d = document.createElement('div');
+    d.className = 'bdot';
+    d.id = `bdot-${i}`;
+    dots.appendChild(d);
+  }
+}
+
+function updateProgress(batchIdx, totalBatches, status, found) {
+  const dot = document.getElementById(`bdot-${batchIdx}`);
+  if (dot) dot.className = `bdot ${status}`;
+  const pct = Math.round(((batchIdx + 1) / totalBatches) * 100);
+  document.getElementById('progress-fill').style.width = pct + '%';
+  document.getElementById('batch-cur').textContent  = batchIdx + 1;
+  document.getElementById('found-cur').textContent  = found;
+}
+
+async function runSearch() {
+  const apiKey = document.getElementById('apikey').value.trim();
+  const prov   = document.getElementById('provincia').value;
+  const extra  = document.getElementById('sector-extra').value.trim();
+  const total  = parseInt(document.getElementById('maxr').value);
+  const kws    = [...document.querySelectorAll('.pill.on')].map(p => p.dataset.kw);
+
+  if (!apiKey) { alert('Introduce tu Anthropic API Key primero.'); return; }
+  if (!prov)   { alert('Selecciona una provincia.'); return; }
+  if (!kws.length) { alert('Activa al menos un tipo de instalador.'); return; }
+
+  setBtnLoading(true);
+  stopFlag   = false;
+  DATA       = [];
+  namesSeen  = new Set();
+
+  document.getElementById('logbox').style.display  = 'none';
+  document.getElementById('loglines').innerHTML    = '';
+  document.getElementById('rtable').style.display  = 'none';
+  document.getElementById('empty').style.display   = 'block';
+  document.getElementById('sbar').style.display    = 'none';
+  document.getElementById('note').style.display    = 'none';
+  document.getElementById('progress-wrap').style.display = 'none';
+
+  const BATCH_SIZE  = 10;
+  const totalBatches = Math.ceil(total / BATCH_SIZE);
+  const sectorPlus  = extra ? ` También incluye empresas de: ${extra}.` : '';
+
+  log(`Objetivo: ${total} empresas · ${totalBatches} lotes de ~${BATCH_SIZE}`, 'info');
+  log(`Provincia: ${prov} · Keywords: ${kws.join(', ')}`, 'info');
+  initProgress(totalBatches);
+
+  for (let batch = 0; batch < totalBatches; batch++) {
+    if (stopFlag) break;
+
+    const remaining = total - DATA.length;
+    const batchTarget = Math.min(BATCH_SIZE, remaining);
+    const knownNames  = DATA.slice(-30).map(e => e.nombre).join(', ');
+
+    updateProgress(batch, totalBatches, 'running', DATA.length);
+    log(`Lote ${batch + 1}/${totalBatches} → buscando ${batchTarget} empresas nuevas…`, 'info');
+
+    const prompt = `Eres un investigador B2B especializado en climatización e instalaciones frigoríficas industriales en España. Usa búsqueda web para datos reales y actualizados.
+
+Busca EXACTAMENTE ${batchTarget} empresas NUEVAS Y DIFERENTES de ${prov} (España) dedicadas a: ${kws.join(', ')}.${sectorPlus}
+
+EMPRESAS YA ENCONTRADAS (NO repetir ninguna de estas):
+${knownNames || 'Ninguna aún'}
+
+CRITERIOS:
+- Solo B2B (restaurantes, hoteles, supermercados, industria alimentaria, comercios, hospitales)
+- NO para particulares/residencial
+- Instaladoras, mantenedoras o distribuidoras del sector industrial/comercial
+- Madrid EXCLUIDO
+- Solo de ${prov}
+- Deben ser empresas DISTINTAS a las ya listadas arriba
+
+PRIORIDAD DE CONTACTO:
+EMAIL: 1) Personal CEO/Gerente, 2) Personal Dir.Marketing, 3) genérico
+TELÉFONO: 1) Móvil CEO (+34 6XX/7XX), 2) Móvil Dir.Marketing, 3) Fijo empresa
+
+Devuelve SOLO JSON puro sin backticks:
+{"empresas":[{
+  "nombre":"Empresa S.L.",
+  "ciudad":"Ciudad, Provincia",
+  "web":"dominio.com o null",
+  "contacto_nombre":"Nombre Apellido o null",
+  "contacto_cargo":"CEO|Gerente|Dir. Marketing|Contacto general",
+  "email":"email@empresa.com o null",
+  "email_tipo":"personal_ceo|personal_marketing|generico",
+  "telefono":"+34 XXX XXX XXX o null",
+  "telefono_tipo":"movil_ceo|movil_marketing|fijo_empresa",
+  "servicios":["s1","s2","s3"],
+  "descripcion":"1 frase",
+  "potencial":"alto|medio|bajo",
+  "razon_potencial":"motivo breve"
+}]}`;
+
+    try {
+      const res = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'x-api-key': apiKey,
+          'anthropic-version': '2023-06-01',
+          'anthropic-dangerous-direct-browser-access': 'true'
+        },
+        body: JSON.stringify({
+          model: 'claude-haiku-4-5-20251001',
+          max_tokens: 3000,
+          tools: [{ type: 'web_search_20250305', name: 'web_search' }],
+          messages: [{ role: 'user', content: prompt }]
+        })
+      });
+
+      if (!res.ok) {
+        const e = await res.json();
+        throw new Error(e.error?.message || `HTTP ${res.status}`);
+      }
+
+      const data = await res.json();
+      let raw = '';
+      for (const b of data.content) { if (b.type === 'text') raw += b.text; }
+
+      const clean = raw.replace(/```json/g,'').replace(/```/g,'').trim();
+      const m = clean.match(/\{[\s\S]*\}/);
+      if (!m) throw new Error('JSON no encontrado en lote ' + (batch+1));
+
+      const parsed = JSON.parse(m[0]);
+      const nuevas = (parsed.empresas || []).filter(e => {
+        const key = (e.nombre || '').toLowerCase().trim();
+        if (!key || namesSeen.has(key)) return false;
+        namesSeen.add(key);
+        return true;
+      });
+
+      DATA.push(...nuevas);
+      appendRows(nuevas, DATA.length - nuevas.length);
+      updateProgress(batch, totalBatches, 'done', DATA.length);
+
+      // Show table as soon as first batch arrives
+      if (DATA.length > 0) {
+        document.getElementById('empty').style.display  = 'none';
+        document.getElementById('rtable').style.display = 'table';
+        document.getElementById('sbar').style.display   = 'flex';
+        document.getElementById('scnt').textContent     = DATA.length;
+        document.getElementById('sprov').textContent    = prov;
+        document.getElementById('note').style.display   = 'block';
+      }
+
+      log(`✓ Lote ${batch+1}: +${nuevas.length} empresas (total: ${DATA.length})`, 'ok');
+
+      // Small delay between batches to avoid rate limits
+      if (batch < totalBatches - 1 && !stopFlag) {
+        await sleep(1200);
+      }
+
+    } catch(err) {
+      log(`✗ Lote ${batch+1} falló: ${err.message}`, 'err');
+      updateProgress(batch, totalBatches, 'error', DATA.length);
+      // Wait longer after error
+      if (!stopFlag) await sleep(3000);
+    }
+
+    if (DATA.length >= total) break;
+  }
+
+  document.getElementById('progress-title').textContent =
+    stopFlag ? 'Búsqueda detenida' : '✓ Búsqueda completada';
+
+  if (DATA.length > 0) {
+    log(`═══ FINALIZADO: ${DATA.length} empresas únicas encontradas en ${prov} ═══`, 'ok');
+    document.getElementById('scnt').textContent = DATA.length;
+  } else {
+    log('Sin resultados. Cambia los filtros e inténtalo de nuevo.', 'warn');
+  }
+
+  setBtnLoading(false);
+}
+
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+function appendRows(empresas, startIdx) {
+  const tb = document.getElementById('tbody');
+  empresas.forEach((e, i) => {
+    const idx = startIdx + i + 1;
+    const sc = e.potencial === 'alto' ? 'sh' : e.potencial === 'medio' ? 'sm' : 'sl';
+    const sl = (e.potencial || 'bajo').toUpperCase();
+    const tags = (e.servicios || []).slice(0,3).map(s => `<span class="stag">${s}</span>`).join('');
+
+    const hasWeb   = e.web      && e.web      !== 'null' && e.web      != null;
+    const hasEmail = e.email    && e.email    !== 'null' && e.email    != null;
+    const hasTel   = e.telefono && e.telefono !== 'null' && e.telefono != null;
+    const hasName  = e.contacto_nombre && e.contacto_nombre !== 'null' && e.contacto_nombre != null;
+
+    const te = e.email_tipo || '';
+    const bc = te === 'personal_ceo' ? 'ct-ceo' : te === 'personal_marketing' ? 'ct-mktg' : 'ct-gen';
+    const bl = te === 'personal_ceo' ? 'CEO' : te === 'personal_marketing' ? 'Mktg' : 'General';
+    const ti = (e.telefono_tipo || '').startsWith('movil') ? '📱' : '☎️';
+
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+      <td style="font-size:10px;color:var(--dim);font-weight:600">${String(idx).padStart(3,'0')}</td>
+      <td>
+        <div style="font-weight:600;font-size:13px">${e.nombre}</div>
+        <div style="font-size:11px;color:var(--muted);margin-top:1px">${e.descripcion || ''}</div>
+        <div style="font-size:11px;color:var(--green);margin-top:1px;font-weight:500">${e.ciudad}</div>
+      </td>
+      <td>${hasName ? `<div class="contact-name">${e.contacto_nombre}</div><span class="ctag ${bc}">${e.contacto_cargo || bl}</span>` : '<span style="color:var(--dim)">—</span>'}</td>
+      <td>${hasEmail ? `<a href="mailto:${e.email}" class="contact-email">${e.email}</a><span class="ctag ${bc}">${bl}</span>` : '<span style="color:var(--dim)">—</span>'}</td>
+      <td>${hasTel ? `<span class="contact-phone">${ti} ${e.telefono}</span>` : '<span style="color:var(--dim)">—</span>'}</td>
+      <td>${hasWeb ? `<a href="https://${e.web.replace(/^https?:\/\//,'')}" target="_blank" style="color:var(--muted);font-size:11px;text-decoration:none;word-break:break-all" onmouseover="this.style.color='#56CEA4'" onmouseout="this.style.color=''">${e.web.replace(/^https?:\/\//,'')}</a>` : '<span style="color:var(--dim)">—</span>'}</td>
+      <td>${tags}</td>
+      <td style="text-align:center"><span class="sv ${sc}" title="${e.razon_potencial||''}">${sl}</span></td>
+    `;
+    tb.appendChild(tr);
+  });
+}
+
+function exportCSV() {
+  if (!DATA.length) return;
+  const h = ['#','Empresa','Ciudad','Web','Contacto','Cargo','Email','Tipo email','Teléfono','Tipo tel.','Servicios','Descripción','Potencial','Razón'];
+  const rows = DATA.map((e, i) => [
+    i + 1,
+    `"${(e.nombre||'').replace(/"/g,'""')}"`,
+    `"${(e.ciudad||'').replace(/"/g,'""')}"`,
+    `"${(e.web||'').replace(/"/g,'""')}"`,
+    `"${(e.contacto_nombre||'').replace(/"/g,'""')}"`,
+    `"${(e.contacto_cargo||'').replace(/"/g,'""')}"`,
+    `"${(e.email||'').replace(/"/g,'""')}"`,
+    `"${(e.email_tipo||'').replace(/"/g,'""')}"`,
+    `"${(e.telefono||'').replace(/"/g,'""')}"`,
+    `"${(e.telefono_tipo||'').replace(/"/g,'""')}"`,
+    `"${(e.servicios||[]).join('; ').replace(/"/g,'""')}"`,
+    `"${(e.descripcion||'').replace(/"/g,'""')}"`,
+    `"${(e.potencial||'').replace(/"/g,'""')}"`,
+    `"${(e.razon_potencial||'').replace(/"/g,'""')}"`
+  ]);
+  const csv = [h.join(','), ...rows.map(r => r.join(','))].join('\n');
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  const url  = URL.createObjectURL(blob);
+  const a    = document.createElement('a');
+  a.href     = url;
+  a.download = `prospectos_${document.getElementById('provincia').value.replace(/[\s\/]+/g,'-').toLowerCase()}_${DATA.length}emp_${new Date().toISOString().slice(0,10)}.csv`;
+  a.click();
+  URL.revokeObjectURL(url);
+  log(`CSV exportado: ${DATA.length} empresas.`, 'ok');
+}
+</script>
+</body>
+</html>
